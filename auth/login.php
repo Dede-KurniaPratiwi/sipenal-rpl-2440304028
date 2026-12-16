@@ -9,11 +9,10 @@ if (isset($_SESSION['id_user'])) {
 $error = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = mysqli_real_escape_string($conn, trim($_POST['username']));
-    $password = $_POST['password'];
+    $password = trim($_POST['password']);
 
     $query = mysqli_query($conn, "SELECT * FROM users WHERE username = '$username' LIMIT 1");
     if ($row = mysqli_fetch_assoc($query)) {
-        // Verifikasi hash password (NFR-02)
         if (password_verify($password, $row['password'])) {
             $_SESSION['id_user']      = $row['id_user'];
             $_SESSION['nama_lengkap'] = $row['nama_lengkap'];
@@ -21,10 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: ../pages/dashboard.php");
             exit;
         } else {
-            $error = "Password salah!";
+            $error = "Password salah! Silakan coba lagi.";
         }
     } else {
-        $error = "Username tidak ditemukan!";
+        $error = "Username '$username' tidak ditemukan di database!";
     }
 }
 ?>
@@ -45,16 +44,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <h4 class="text-center fw-bold text-primary mb-1">⚓ SIPENAL</h4>
                     <p class="text-center text-muted small mb-4">Sistem Peminjaman Peralatan Kelompok Nelayan</p>
                     <?php if ($error): ?>
-                        <div class="alert alert-danger py-2"><?= e($error) ?></div>
+                        <div class="alert alert-danger py-2 small"><?= e($error) ?></div>
                     <?php endif; ?>
-                    <form method="POST">
+                    <form method="POST" autocomplete="off">
                         <div class="mb-3">
                             <label class="form-label">Username</label>
-                            <input type="text" name="username" class="form-control" required autofocus>
+                            <input type="text" name="username" class="form-control" autocomplete="new-password" required autofocus>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Password</label>
-                            <input type="password" name="password" class="form-control" required>
+                            <input type="password" name="password" class="form-control" autocomplete="new-password" required>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Masuk</button>
                     </form>
